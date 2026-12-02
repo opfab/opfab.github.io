@@ -531,7 +531,7 @@ table.CodeRay td.code{padding:0 0 0 .75em}
 <h1>OperatorFabric Documentation</h1>
 <div class="details">
 <span id="revnumber">version SNAPSHOT,</span>
-<span id="revdate">01 December 2026</span>
+<span id="revdate">02 December 2026</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1828,6 +1828,15 @@ table.CodeRay td.code{padding:0 0 0 .75em}
 <li><a href="#_custom_screen_type_field_is_now_mandatory">92.1. Custom screen: <code>type</code> field is now mandatory</a>
 <ul class="sectlevel3">
 <li><a href="#_required_action">92.1.1. Required action</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#_migration_guide_from_release_4_13_x_to_release_4_13_2">93. Migration Guide from release 4.13.X to release 4.13.2</a>
+<ul class="sectlevel2">
+<li><a href="#_new_security_check_for_cards_sent_on_behalf_of_an_entity_checkentitymembershipforcardsending">93.1. New security check for cards sent on behalf of an entity (checkEntityMembershipForCardSending)</a>
+<ul class="sectlevel3">
+<li><a href="#_required_action_2">93.1.1. Required action</a></li>
 </ul>
 </li>
 </ul>
@@ -12401,7 +12410,7 @@ is fetched from the token, otherwise the user must fill the field on the setting
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">operatorfabric.cards-publication.checkAuthenticationForCardSending</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">If false, OperatorFabric will not require user authentication to send or delete a card via endpoint /cards (it does not concern user cards which always need authentication). Be careful when setting the value to false, nginx conf must be adapted for security reasons (see security warning in <a href="https://github.com/opfab/operatorfabric-core/blob/master/config/docker/nginx.conf">the reference nginx.conf</a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If false, OperatorFabric will not require user authentication to send or delete a card via endpoint /cards (it does not concern user cards which always need authentication). Be careful when setting the value to false, nginx conf must be adapted for security reasons (see security warning in <a href="https://github.com/opfab/operatorfabric-core/blob/master/config/docker/nginx.conf">the reference nginx.conf</a>) . It is to be noted that as there is no authentication, there is as well no check of perimeter and entity membership for card sending, so the parameters checkPerimeterForCardSending and checkEntityMembershipForCardSending will be ignored.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">operatorfabric.cards-publication.authorizeToSendCardWithInvalidProcessState</p></td>
@@ -12411,7 +12420,12 @@ is fetched from the token, otherwise the user must fill the field on the setting
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">operatorfabric.cards-publication.checkPerimeterForCardSending</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">If true, OperatorFabric will check user perimeter for card sending via endpoint /cards (it does not concern user cards which are always controlled).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If true, OperatorFabric will check user perimeter for card sending via endpoint /cards (it does not concern user cards which are always controlled). The false value only apply where publisherType = EXTERNAL or not defined / or if publisherType = ENTITY and checkEntityMembershipForCardSending is set to false.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">operatorfabric.cards-publication.checkEntityMembershipForCardSending</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If true, OperatorFabric will check, for a card sent via endpoint /cards with publisherType ENTITY, that the connected account (user or application) is a member of the entity used as card publisher (it does not concern user cards where the check is always done). Setting this to false allows an application account to send a card on behalf of any entity without being a member of it; this should only be done when the /cards endpoint is reserved to trusted applications.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">spring.kafka.consumer.group-id</p></td>
@@ -23932,6 +23946,40 @@ To make it accessible to users, you must declare a corresponding menu entry in t
 };
 opfab.businessconfig.registerCustomScreen(customScreenExample);</pre>
 </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_migration_guide_from_release_4_13_x_to_release_4_13_2"><a class="anchor" href="#_migration_guide_from_release_4_13_x_to_release_4_13_2"></a>93. Migration Guide from release 4.13.X to release 4.13.2</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_new_security_check_for_cards_sent_on_behalf_of_an_entity_checkentitymembershipforcardsending"><a class="anchor" href="#_new_security_check_for_cards_sent_on_behalf_of_an_entity_checkentitymembershipforcardsending"></a>93.1. New security check for cards sent on behalf of an entity (checkEntityMembershipForCardSending)</h3>
+<div class="paragraph">
+<p>A new configuration parameter <code>operatorfabric.cards-publication.checkEntityMembershipForCardSending</code> has been added to the cards-publication service, with a default value of <code>true</code>.</p>
+</div>
+<div class="paragraph">
+<p>Previously, when a card was sent via the <code>/cards</code> endpoint with <code>publisherType</code> set to <code>ENTITY</code>, OperatorFabric did not check that the connected account (user or application) was actually a member of the entity used as the card publisher. This allowed any authenticated account to send a card on behalf of any entity.</p>
+</div>
+<div class="paragraph">
+<p>With <code>checkEntityMembershipForCardSending</code> set to <code>true</code> (the new default), OperatorFabric now rejects such cards unless the connected account is a member of the entity, the same way it is already done for user cards.</p>
+</div>
+<div class="sect3">
+<h4 id="_required_action_2"><a class="anchor" href="#_required_action_2"></a>93.1.1. Required action</h4>
+<div class="paragraph">
+<p>If your deployment relies on an application account sending cards with <code>publisherType</code> set to <code>ENTITY</code> on behalf of entities the account is not a member of, and the <code>/cards</code> endpoint is reserved to trusted applications only, you need to explicitly set:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>operatorfabric.cards-publication.checkEntityMembershipForCardSending: false</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>in the cards-publication service configuration to restore the previous behavior.</p>
+</div>
+<div class="paragraph">
+<p>If this is not your case, no action is required: the default value enforces the new, more secure behavior.</p>
 </div>
 </div>
 </div>
