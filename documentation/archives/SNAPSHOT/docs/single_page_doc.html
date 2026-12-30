@@ -531,7 +531,7 @@ table.CodeRay td.code{padding:0 0 0 .75em}
 <h1>OperatorFabric Documentation</h1>
 <div class="details">
 <span id="revnumber">version SNAPSHOT,</span>
-<span id="revdate">29 December 2026</span>
+<span id="revdate">30 December 2026</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -12420,12 +12420,12 @@ is fetched from the token, otherwise the user must fill the field on the setting
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">operatorfabric.cards-publication.checkPerimeterForCardSending</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">If true, OperatorFabric will check user perimeter for card sending via endpoint /cards (it does not concern user cards which are always controlled). The false value only apply where publisherType = EXTERNAL or not defined / or if publisherType = ENTITY and checkEntityMembershipForCardSending is set to false.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If true, OperatorFabric will check user perimeter for card sending via endpoint /cards (it does not concern user cards which are always controlled). The false value only apply where publisherType = EXTERNAL or not defined / or if publisherType = ENTITY and checkEntityMembershipForCardSending is set to false. This parameter also applies, independently of checkEntityMembershipForCardSending, to card deletion via endpoint /cards: for an ENTITY representative, or an ENTITY publisher unless an EXTERNAL representative takes precedence, it determines whether the user perimeter is checked before allowing the deletion. An EXTERNAL representative takes precedence over the publisher and is checked against the account login instead; neither the perimeter nor entity membership flag is consulted in that case. ADMIN accounts bypass deletion permission checks, as do requests when checkAuthenticationForCardSending is false.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">operatorfabric.cards-publication.checkEntityMembershipForCardSending</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">true</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">If true, OperatorFabric will check, for a card sent via endpoint /cards with publisherType ENTITY, that the connected account (user or application) is a member of the entity used as card publisher (it does not concern user cards where the check is always done). Setting this to false allows an application account to send a card on behalf of any entity without being a member of it; this should only be done when the /cards endpoint is reserved to trusted applications. I you want to use the representative field of the card to send a card on behalf of an entity, you must set this parameter to false.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If true, OperatorFabric will check, for a card sent via endpoint /cards with publisherType ENTITY, that the connected account (user or application) is a member of the entity used as card publisher (it does not concern user cards where the check is always done). Setting this to false allows an application account to send a card on behalf of any entity without being a member of it; this should only be done when the /cards endpoint is reserved to trusted applications. I you want to use the representative field of the card to send a card on behalf of an entity, you must set this parameter to false. This parameter also applies to card deletion via endpoint /cards: for an ENTITY representative, or an ENTITY publisher unless an EXTERNAL representative takes precedence, it determines whether the connected account must be a member of the representative or publisher entity, respectively. An EXTERNAL representative takes precedence over the publisher and is checked against the account login instead; neither the perimeter nor entity membership flag is consulted in that case. ADMIN accounts bypass deletion permission checks, as do requests when checkAuthenticationForCardSending is false.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">spring.kafka.consumer.group-id</p></td>
